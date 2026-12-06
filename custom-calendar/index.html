@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary Meta Tags -->
+    <title>Custom Calendar Generator | Varun D Magar</title>
+    <meta name="title" content="Custom Calendar Generator | Varun D Magar">
+    <meta name="description" content="Free customizable calendar generator. Create personalized calendars with custom colors, sizes, and layouts. Built by Varun D Magar - Software Engineer specializing in DevOps, Cloud, and AI/ML.">
+    <meta name="keywords" content="custom calendar, calendar generator, personalized calendar, printable calendar, design tool, Varun D Magar, software engineer">
+    <meta name="author" content="Varun D Magar">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://custom-calendar.projects.varun23.in/">
+    <meta property="og:title" content="Custom Calendar Generator | Varun D Magar">
+    <meta property="og:description" content="Free customizable calendar generator. Create personalized calendars with custom colors, sizes, and layouts.">
+    <meta property="og:image" content="https://varun23.in/images/profile.webp">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://custom-calendar.projects.varun23.in/">
+    <meta name="twitter:title" content="Custom Calendar Generator | Varun D Magar">
+    <meta name="twitter:description" content="Free customizable calendar generator. Create personalized calendars with custom colors, sizes, and layouts.">
+    <meta name="twitter:image" content="https://varun23.in/images/profile.webp">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://custom-calendar.projects.varun23.in/">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .controls {
+            background: white;
+            max-width: 1100px;
+            margin: 0 auto 20px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .controls-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .control-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .control-group input[type="number"],
+        .control-group input[type="text"],
+        .control-group select {
+            padding: 8px 10px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        
+        .control-group input[type="color"] {
+            width: 100%;
+            height: 36px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .control-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .btn-generate { background: #2563eb; }
+        .btn-download { background: #16a34a; }
+        .btn-reset { background: #6b7280; }
+        
+        #calendar {
+            background: white;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0;
+            border-radius: 10px;
+        }
+        
+        .calendar-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .month {
+            text-align: center;
+        }
+        
+        .month-name {
+            font-weight: 600;
+        }
+        
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .week-row {
+            display: flex;
+        }
+        
+        .day-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Social Links Card */
+        .social-card {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 40%, #00d4ff 100%);
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transition: transform 0.2s ease;
+        }
+        
+        .social-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .social-card-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        
+        .social-card-links {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .social-link {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+        
+        .social-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .social-link svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+        
+        @media print {
+            .controls { display: none; }
+            .social-card { display: none; }
+            body { padding: 0; background: white; }
+        }
+        
+        @media (max-width: 600px) {
+            .social-card {
+                bottom: 12px;
+                right: 12px;
+                padding: 10px 12px;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .social-card-text {
+                font-size: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <div class="controls-title">Calendar Customization</div>
+        <div class="controls-grid">
+            <!-- Basic Settings -->
+            <div class="control-group">
+                <label>Year</label>
+                <input type="number" id="yearInput" value="2026" min="1900" max="2100">
+            </div>
+            <div class="control-group">
+                <label>Show Dates</label>
+                <div class="control-row">
+                    <input type="checkbox" id="showDates">
+                    <span style="font-size:12px;color:#666">Display date numbers</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>Week Starts On</label>
+                <select id="weekStart">
+                    <option value="0">Sunday</option>
+                    <option value="1">Monday</option>
+                </select>
+            </div>
+            
+            <!-- Size Settings -->
+            <div class="control-group">
+                <label>Cell Size (px)</label>
+                <input type="number" id="cellSize" value="28" min="15" max="60">
+            </div>
+            <div class="control-group">
+                <label>Cell Gap (px)</label>
+                <input type="number" id="cellGap" value="4" min="0" max="15">
+            </div>
+            <div class="control-group">
+                <label>Cell Border Radius (px)</label>
+                <input type="number" id="cellRadius" value="3" min="0" max="20">
+            </div>
+            <div class="control-group">
+                <label>Month Gap (px)</label>
+                <input type="number" id="monthGap" value="12" min="0" max="50">
+            </div>
+            <div class="control-group">
+                <label>Row Gap (px)</label>
+                <input type="number" id="rowGap" value="14" min="0" max="50">
+            </div>
+            
+            <!-- Font Settings -->
+            <div class="control-group">
+                <label>Date Font Size (px)</label>
+                <input type="number" id="dateFontSize" value="11" min="8" max="24">
+            </div>
+            <div class="control-group">
+                <label>Month Name Size (px)</label>
+                <input type="number" id="monthFontSize" value="20" min="10" max="36">
+            </div>
+
+            
+            <!-- Color Settings -->
+            <div class="control-group">
+                <label>Active Cell Color</label>
+                <input type="color" id="cellColor" value="#e8e8e8">
+            </div>
+            <div class="control-group">
+                <label>Empty Cell Color</label>
+                <input type="color" id="emptyColor" value="#ffffff">
+            </div>
+            <div class="control-group">
+                <label>Date Text Color</label>
+                <input type="color" id="dateColor" value="#333333">
+            </div>
+            <div class="control-group">
+                <label>Month Name Color</label>
+                <input type="color" id="monthColor" value="#555555">
+            </div>
+
+            <div class="control-group">
+                <label>Background Color</label>
+                <input type="color" id="bgColor" value="#ffffff">
+            </div>
+            
+            <!-- Font Family -->
+            <div class="control-group">
+                <label>Font Family</label>
+                <select id="fontFamily">
+                    <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="'Times New Roman', serif">Times New Roman</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="'Courier New', monospace">Courier New</option>
+                    <option value="Verdana, sans-serif">Verdana</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                </select>
+            </div>
+            
+            <!-- Layout -->
+            <div class="control-group">
+                <label>Months Per Row</label>
+                <select id="monthsPerRow">
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                    <option value="6">6</option>
+                </select>
+            </div>
+            
+            <!-- Paper Size -->
+            <div class="control-group">
+                <label>Paper Size</label>
+                <select id="paperSize">
+                    <option value="custom">Custom</option>
+                    <option value="a4-landscape">A4 Landscape</option>
+                    <option value="a4-portrait">A4 Portrait</option>
+                    <option value="a3-landscape">A3 Landscape</option>
+                    <option value="a3-portrait">A3 Portrait</option>
+                    <option value="letter-landscape">Letter Landscape</option>
+                    <option value="letter-portrait">Letter Portrait</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Auto-Fit to Paper</label>
+                <div class="control-row">
+                    <input type="checkbox" id="autoFit">
+                    <span style="font-size:12px;color:#666">Adjust sizes to fit paper</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-generate" onclick="generateCalendar()">Generate Calendar</button>
+            <button class="btn btn-download" onclick="downloadPDF()">Download PDF</button>
+            <button class="btn btn-reset" onclick="resetDefaults()">Reset Defaults</button>
+        </div>
+    </div>
+    
+    <div id="calendar">
+        <div id="calendarContent"></div>
+    </div>
+
+    <script>
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                           'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        
+        const defaults = {
+            yearInput: 2026,
+            showDates: false,
+            weekStart: '0',
+            cellSize: 34,
+            cellGap: 4,
+            cellRadius: 3,
+            monthGap: 12,
+            rowGap: 24,
+            dateFontSize: 11,
+            monthFontSize: 20,
+
+            cellColor: '#e8e8e8',
+            emptyColor: '#ffffff',
+            dateColor: '#333333',
+            monthColor: '#555555',
+
+            bgColor: '#ffffff',
+            fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+            monthsPerRow: '4',
+            paperSize: 'custom',
+            autoFit: false
+        };
+        
+        // Paper sizes in pixels (at 96 DPI) with margins
+        const paperSizes = {
+            'a4-landscape': { width: 1123, height: 794, margin: 40 },
+            'a4-portrait': { width: 794, height: 1123, margin: 40 },
+            'a3-landscape': { width: 1587, height: 1123, margin: 50 },
+            'a3-portrait': { width: 1123, height: 1587, margin: 50 },
+            'letter-landscape': { width: 1056, height: 816, margin: 40 },
+            'letter-portrait': { width: 816, height: 1056, margin: 40 }
+        };
+        
+        function getVal(id) {
+            const el = document.getElementById(id);
+            if (el.type === 'checkbox') return el.checked;
+            if (el.type === 'number') return parseInt(el.value);
+            return el.value;
+        }
+        
+        function isLeapYear(year) {
+            return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+        }
+        
+        function getDaysInMonth(year, month) {
+            const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            if (month === 1 && isLeapYear(year)) return 29;
+            return days[month];
+        }
+        
+        function getStartDay(year, month, weekStart) {
+            let day = new Date(year, month, 1).getDay();
+            return (day - weekStart + 7) % 7;
+        }
+        
+        function createMonth(year, monthIndex, config) {
+            const days = getDaysInMonth(year, monthIndex);
+            const start = getStartDay(year, monthIndex, parseInt(config.weekStart));
+            const weeks = Math.ceil((start + days) / 7);
+            
+            const monthStyle = `font-size:${config.monthFontSize}px;color:${config.monthColor};margin-bottom:5px;`;
+            const gridStyle = `gap:${config.cellGap}px;`;
+            const rowStyle = `gap:${config.cellGap}px;`;
+            
+            let html = `<div class="month"><div class="month-name" style="${monthStyle}">${monthNames[monthIndex]}</div><div class="grid-container" style="${gridStyle}">`;
+            
+            for (let dow = 0; dow < 7; dow++) {
+                html += `<div class="week-row" style="${rowStyle}">`;
+                for (let w = 0; w < weeks; w++) {
+                    const cellIndex = w * 7 + dow;
+                    const dayNum = cellIndex - start + 1;
+                    const cellStyle = `width:${config.cellSize}px;height:${config.cellSize}px;border-radius:${config.cellRadius}px;font-size:${config.dateFontSize}px;color:${config.dateColor};`;
+                    
+                    if (dayNum >= 1 && dayNum <= days) {
+                        const dateText = config.showDates ? dayNum : '';
+                        html += `<div class="day-box" style="${cellStyle}background:${config.cellColor};">${dateText}</div>`;
+                    } else {
+                        html += `<div class="day-box" style="${cellStyle}background:${config.emptyColor};"></div>`;
+                    }
+                }
+                html += `</div>`;
+            }
+            
+            html += `</div></div>`;
+            return html;
+        }
+        
+        function generateCalendar() {
+            const config = {
+                year: getVal('yearInput'),
+                showDates: getVal('showDates'),
+                weekStart: getVal('weekStart'),
+                cellSize: getVal('cellSize'),
+                cellGap: getVal('cellGap'),
+                cellRadius: getVal('cellRadius'),
+                monthGap: getVal('monthGap'),
+                rowGap: getVal('rowGap'),
+                dateFontSize: getVal('dateFontSize'),
+                monthFontSize: getVal('monthFontSize'),
+
+                cellColor: getVal('cellColor'),
+                emptyColor: getVal('emptyColor'),
+                dateColor: getVal('dateColor'),
+                monthColor: getVal('monthColor'),
+
+                bgColor: getVal('bgColor'),
+                fontFamily: getVal('fontFamily'),
+                monthsPerRow: parseInt(getVal('monthsPerRow'))
+            };
+            
+            // Apply calendar styles
+            const calendar = document.getElementById('calendar');
+            calendar.style.background = config.bgColor;
+            calendar.style.fontFamily = config.fontFamily;
+            
+            // Generate rows
+            const content = document.getElementById('calendarContent');
+            const rowCount = Math.ceil(12 / config.monthsPerRow);
+            let html = '';
+            
+            for (let r = 0; r < rowCount; r++) {
+                html += `<div class="calendar-row" style="grid-template-columns:repeat(${config.monthsPerRow},1fr);gap:${config.monthGap}px;margin-bottom:${config.rowGap}px;">`;
+                for (let m = 0; m < config.monthsPerRow; m++) {
+                    const monthIndex = r * config.monthsPerRow + m;
+                    if (monthIndex < 12) {
+                        html += createMonth(config.year, monthIndex, config);
+                    }
+                }
+                html += '</div>';
+            }
+            
+            content.innerHTML = html;
+        }
+        
+        function resetDefaults() {
+            document.getElementById('yearInput').value = defaults.yearInput;
+            document.getElementById('showDates').checked = defaults.showDates;
+            document.getElementById('weekStart').value = defaults.weekStart;
+            document.getElementById('cellSize').value = defaults.cellSize;
+            document.getElementById('cellGap').value = defaults.cellGap;
+            document.getElementById('cellRadius').value = defaults.cellRadius;
+            document.getElementById('monthGap').value = defaults.monthGap;
+            document.getElementById('rowGap').value = defaults.rowGap;
+            document.getElementById('dateFontSize').value = defaults.dateFontSize;
+            document.getElementById('monthFontSize').value = defaults.monthFontSize;
+
+            document.getElementById('cellColor').value = defaults.cellColor;
+            document.getElementById('emptyColor').value = defaults.emptyColor;
+            document.getElementById('dateColor').value = defaults.dateColor;
+            document.getElementById('monthColor').value = defaults.monthColor;
+
+            document.getElementById('bgColor').value = defaults.bgColor;
+            document.getElementById('fontFamily').value = defaults.fontFamily;
+            document.getElementById('monthsPerRow').value = defaults.monthsPerRow;
+            generateCalendar();
+        }
+        
+        function downloadPDF() {
+            const year = getVal('yearInput');
+            const element = document.getElementById('calendar');
+            html2pdf().set({
+                margin: 0,
+                filename: `calendar-${year}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            }).from(element).save();
+        }
+        
+        // Generate initial calendar
+        generateCalendar();
+    </script>
+    
+    <!-- Social Links Card -->
+    <div class="social-card">
+        <div class="social-card-text">
+            Created by<br><strong>Varun D Magar</strong>
+        </div>
+        <div class="social-card-links">
+            <a href="https://github.com/VA-run23" target="_blank" rel="noopener noreferrer" class="social-link" title="GitHub">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+            </a>
+            <a href="https://linkedin.com/in/va-run23" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                </svg>
+            </a>
+            <a href="https://vskript.netlify.app/profile/2/crazylearner" target="_blank" rel="noopener noreferrer" class="social-link" title="VSKript">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
+                </svg>
+            </a>
+            <a href="https://varun23.in" target="_blank" rel="noopener noreferrer" class="social-link" title="Portfolio">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
